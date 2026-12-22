@@ -62,3 +62,9 @@ Physics is checked with a golden scenario (`test/fixtures/physics_golden.json`),
 Everything at a station is done with the mouse: hover a station to see its name, click it to open its window (you must stand within 1.5 cells of it), click an item on the floor to pick it up.
 WASD — walk (relative to the camera), Space — dash (4 s cooldown), ←/→ — rotate the camera, ↑/↓ or the mouse wheel — tilt and zoom, E — quick action at the station in front of you, H — help, Esc — close a window.
 Cycle: B (container) → P (put the box on the table, bring the contents from C and put them in the box, film for fragile things, seal) → W (when the order has a weight limit) → L (type the six-digit index of the order) → S → O.
+
+## License
+
+Postamt is licensed under **MIT License**.
+
+Sprites of characters and items are taken from [Kenney.nl](https://kenney.nl/) and licensed under **Creative Commons Zero License**
