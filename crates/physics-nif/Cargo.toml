@@ -1,0 +1,13 @@
+[package]
+name = "physics_nif"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "physics_nif"
+crate-type = ["cdylib"]
+
+[dependencies]
+physics-core = { path = "../physics-core" }
+rustler = "0.38.0"
+serde_json = "1"

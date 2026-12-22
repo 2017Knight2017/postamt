@@ -1,0 +1,11 @@
+[package]
+name = "predictor_wasm"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+postamt-core = { path = "../postamt-core" }
+wasm-bindgen = "0.2"

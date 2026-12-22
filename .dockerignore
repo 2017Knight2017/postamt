@@ -1,0 +1,7 @@
+target/
+**/_build/
+**/deps/
+**/node_modules/
+**/.git/
+phoenix_app/priv/static/wasm/
+phoenix_app/priv/native/

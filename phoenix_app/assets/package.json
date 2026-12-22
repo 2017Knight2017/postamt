@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "phoenix": "^1.8.18",
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/phoenix": "^1.6.8",
+    "typescript": "^7.0.2"
+  },
+  "name": "postamt-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run build.ts",
+    "build:prod": "bun run build.ts --minify",
+    "i18n:check": "bun run check-i18n.ts"
+  }
+}

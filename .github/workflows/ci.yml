@@ -1,0 +1,91 @@
+name: CI
+
+# Runs every existing check: Rust lint (clippy) and tests, client typecheck and build, Elixir lint and tests.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- toolchains ---
+      - name: Rust 1.100.1
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal \
+            --component clippy --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - name: wasm-bindgen-cli (same version as in Cargo.lock)
+        uses: actions/cache@v4
+        id: wasm-bindgen
+        with:
+          path: ~/.cargo/bin/wasm-bindgen
+          key: wasm-bindgen-${{ hashFiles('Cargo.lock') }}
+      - if: steps.wasm-bindgen.outputs.cache-hit != 'true'
+        run: |
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          cargo install wasm-bindgen-cli --version "$version" --locked
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20.5"
+          otp-version: "29"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5"
+
+      # --- Rust: lint and tests ---
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy -p predictor_wasm --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --workspace
+
+      # --- client: typecheck and build ---
+      - run: ./build_predictor.sh
+      - name: Client typecheck, dictionaries, build
+        working-directory: phoenix_app/assets
+        run: |
+          bun install --frozen-lockfile
+          bun lint
+          bun check
+          bun run i18n:check
+          bun run build
+
+      # --- Elixir: compile, format, tests ---
+      - uses: actions/cache@v4
+        with:
+          path: |
+            phoenix_app/deps
+            phoenix_app/_build
+          key: mix-${{ hashFiles('phoenix_app/mix.lock') }}
+      - name: Elixir lint and tests
+        working-directory: phoenix_app
+        run: |
+          mix deps.get
+          mix compile --warnings-as-errors
+          mix format --check-formatted
+          mix test

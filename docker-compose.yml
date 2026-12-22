@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    container_name: game_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-game_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-game_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-game_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-game_user} -d ${POSTGRES_DB:-game_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - game_net
+
+  phoenix:
+    build:
+      # repo root: the release builds crates/physics-nif (Rustler) together with the app
+      context: .
+      dockerfile: phoenix_app/Dockerfile
+    container_name: game_phoenix
+    environment:
+      PHX_HOST: ${PHX_HOST:-localhost}
+      PORT: "4000"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-replace_with_a_long_secret_key_base_at_least_64_bytes}
+      DATABASE_URL: ecto://${POSTGRES_USER:-game_user}:${POSTGRES_PASSWORD:-game_pass}@postgres:5432/${POSTGRES_DB:-game_db}
+      TICK_RATE: ${TICK_RATE:-20}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - game_net
+
+volumes:
+  postgres_data:
+
+networks:
+  game_net:
+    driver: bridge

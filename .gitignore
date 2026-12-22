@@ -1,0 +1,12 @@
+/target/
+**/node_modules/
+**/_build/
+**/deps/
+phoenix_app/priv/static/assets/
+phoenix_app/priv/static/sprites/
+phoenix_app/priv/static/wasm/
+phoenix_app/priv/static/index.html
+erl_crash.dump
+*.ez
+/.zed/
+.vscode

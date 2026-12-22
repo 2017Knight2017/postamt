@@ -1,0 +1,10 @@
+[package]
+name = "physics-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+postamt-core = { path = "../postamt-core" }
+
+[dev-dependencies]
+proptest = "1"

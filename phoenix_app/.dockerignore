@@ -1,0 +1,16 @@
+# Lives in the repository root (the build context).
+# "**/" matches at any depth, including the root.
+
+.git
+
+# Build output and downloaded dependencies
+**/target
+**/_build
+**/deps
+**/node_modules
+
+# Generated files that would overwrite the ones built in the image
+phoenix_app/priv/native
+phoenix_app/priv/static/wasm
+phoenix_app/priv/static/assets
+phoenix_app/priv/static/cache_manifest.json
